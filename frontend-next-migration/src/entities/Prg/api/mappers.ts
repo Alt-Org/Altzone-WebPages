@@ -19,6 +19,7 @@ export const mapPrgPageData = (
         action_plan: null,
         activity_report: null,
         bylaws: null,
+        ethical_guidelines: null,
     };
 
     prgDocuments?.forEach((doc) => {
@@ -42,6 +43,7 @@ export const mapPrgPageData = (
             actionPlanUrl: documentsMap.action_plan || undefined,
             activityReportUrl: documentsMap.activity_report || undefined,
             bylawsUrl: documentsMap.bylaws || undefined,
+            ethicalGuidelinesUrl: documentsMap.ethical_guidelines || undefined,
         },
         registryInfo: prgPage?.[`registry_info_${lng}`] || prgPage?.registry_info_en || '',
         boardMembers: boardMembers && boardMembers.length > 0 ? boardMembers : undefined,

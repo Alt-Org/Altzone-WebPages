@@ -51,6 +51,7 @@ export interface PrgPageData {
         actionPlanUrl?: string;
         activityReportUrl?: string;
         bylawsUrl?: string;
+        ethicalGuidelinesUrl?: string;
     };
     registryInfo?: string;
     boardMembers?: PrgBoardMember[];
