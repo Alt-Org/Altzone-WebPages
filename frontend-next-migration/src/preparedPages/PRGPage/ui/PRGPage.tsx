@@ -94,7 +94,7 @@ const Boardcard = (props: BoardCardProps) => {
     );
 };
 
-const DOCUMENT_TABS = ['action-plan', 'activity-report', 'bylaws'] as const;
+const DOCUMENT_TABS = ['action-plan', 'activity-report', 'bylaws', 'ethical-guidelines'] as const;
 
 type DocumentTab = (typeof DOCUMENT_TABS)[number];
 
@@ -102,17 +102,20 @@ const tabTranslationKeys: Record<DocumentTab, string> = {
     'action-plan': 'action-plan',
     'activity-report': 'activity-report',
     bylaws: 'bylaws',
+    'ethical-guidelines': 'ethical-guidelines',
 };
 
 const tabTextKeys: Record<DocumentTab, string> = {
     'action-plan': 'action-plan-text',
     'activity-report': 'activity-report-text',
     bylaws: 'bylaws-text',
+    'ethical-guidelines': 'ethical-guidelines-text',
 };
 
 const tabImages: Record<DocumentTab, StaticImageData> = {
     'action-plan': actionPlanImg,
     'activity-report': activityReportImg,
+    'ethical-guidelines': actionPlanImg, // Placeholder image for ethical guidelines
     bylaws: associationRulesImg,
 };
 
@@ -120,6 +123,7 @@ const tabImageSide: Record<DocumentTab, 'left' | 'right'> = {
     'action-plan': 'right',
     'activity-report': 'left',
     bylaws: 'right',
+    'ethical-guidelines': 'left',
 };
 
 const BoardMembers = (props: {
@@ -176,6 +180,7 @@ const PRGPage = () => {
         'action-plan': prgPageData?.documents?.actionPlanUrl || '',
         'activity-report': prgPageData?.documents?.activityReportUrl || '',
         bylaws: prgPageData?.documents?.bylawsUrl || '',
+        'ethical-guidelines': prgPageData?.documents?.ethicalGuidelinesUrl || '',
     };
 
     const renderTabSwitch = () => (
