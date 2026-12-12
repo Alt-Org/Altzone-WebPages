@@ -51,7 +51,10 @@ const MemberItem: FC<MemberItemProps> = ({ member, language }) => {
     const task = allTasks.join(', ');
 
     return (
-        <li className={cls.workmanComponent}>
+        <li
+            id={`member-${member.id}`}
+            className={cls.workmanComponent}
+        >
             <div className={cls.memberRow}>
                 <div className={cls.centerContainer}>
                     <div className={cls.textContainer}>
