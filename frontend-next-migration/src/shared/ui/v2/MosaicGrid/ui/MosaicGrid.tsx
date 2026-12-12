@@ -1,11 +1,11 @@
 import { Member } from '@/entities/Member/model/types/types';
 import cls from './MosaicGrid.module.scss';
 import { classNames } from '@/shared/lib/classNames/classNames';
-import Image from 'next/image';
 import useSizes from '@/shared/lib/hooks/useSizes';
 import { useMemo } from 'react';
 import { envHelper } from '@/shared/const/envHelper';
 import altLogo from '@/shared/assets/images/altLogo.png';
+import { MosaicGridItem } from '@/shared/ui/v2/MosaicGrid/ui/MosaicGridItem';
 
 export interface MosaicGridProps {
     className?: string;
@@ -56,13 +56,12 @@ const MosaicGrid = ({ className, members }: MosaicGridProps) => {
                     ? `${directusBaseUrl}/assets/${member.portrait.id}`
                     : altLogo;
                 return member ? (
-                    <Image
+                    <MosaicGridItem
                         key={`${member.id}-${index}`}
-                        src={imageSrc}
-                        alt={member.name}
-                        className={classNames(cls.MosaicGridImage)}
-                        width={252}
-                        height={252}
+                        isMobile={isMobileSize}
+                        targetId={member.id}
+                        imageSrc={imageSrc}
+                        title={member.name}
                     />
                 ) : null;
             })}
