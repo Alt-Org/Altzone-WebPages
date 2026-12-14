@@ -37,7 +37,7 @@
     "@reduxjs/toolkit": "^2.13.0",
     "accept-language": "^3.0.18",
     "html-react-parser": "^5.1.1",
-    "i18next": "^23.6.0",
+    "i18next": "^26.7.2",
     "i18next-browser-languagedetector": "^7.1.0",
     "i18next-resources-to-backend": "^1.1.4",
     "jwt-decode": "^4.0.0",
