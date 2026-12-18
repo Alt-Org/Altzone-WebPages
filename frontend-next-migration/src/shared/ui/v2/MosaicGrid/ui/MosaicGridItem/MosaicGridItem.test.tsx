@@ -19,14 +19,16 @@ describe('MosaicGridItem', () => {
         title: 'John Doe',
     };
 
-    let scrollIntoView: jest.MockedFunction<() => void>;
+    let target: HTMLLIElement;
+    let scrollIntoView: jest.Mock;
 
     beforeEach(() => {
+        target = document.createElement('li');
         scrollIntoView = jest.fn();
 
-        jest.spyOn(document, 'getElementById').mockReturnValue({
-            scrollIntoView,
-        } as unknown as HTMLElement);
+        target.scrollIntoView = scrollIntoView;
+
+        jest.spyOn(document, 'getElementById').mockReturnValue(target);
     });
 
     afterEach(() => {
@@ -51,6 +53,7 @@ describe('MosaicGridItem', () => {
 
             expect(document.getElementById).toHaveBeenCalledWith('member-1');
             expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
+            expect(target).toHaveAttribute('data-highlight', 'true');
         });
 
         it('does not throw when the target member does not exist', () => {
@@ -61,6 +64,18 @@ describe('MosaicGridItem', () => {
             fireEvent.click(screen.getByRole('button'));
 
             expect(scrollIntoView).not.toHaveBeenCalled();
+        });
+
+        it('removes the highlight attribute when the animation ends', () => {
+            render(<MosaicGridItem {...defaultProps} />);
+
+            fireEvent.click(screen.getByRole('button'));
+
+            expect(target).toHaveAttribute('data-highlight', 'true');
+
+            fireEvent.animationEnd(target);
+
+            expect(target).not.toHaveAttribute('data-highlight');
         });
     });
 
@@ -95,6 +110,7 @@ describe('MosaicGridItem', () => {
             expect(document.getElementById).toHaveBeenCalledWith('member-1');
             expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
             expect(button).toHaveAttribute('data-open', 'false');
+            expect(target).toHaveAttribute('data-highlight', 'true');
         });
 
         it('closes the overlay when the button loses focus', () => {
