@@ -47,12 +47,28 @@ export const MosaicGridItem = ({
     const [isOverlayOpen, setIsOverlayOpen] = useState(false);
 
     /**
-     * Scrolls to the corresponding team member section and closes the overlay.
+     * Scrolls to the corresponding team member section, triggers its highlight animation,
+     * and closes the overlay.
      *
      * @returns {void}
      */
     const scrollToMember = (): void => {
-        document.getElementById(`member-${targetId}`)?.scrollIntoView({ behavior: 'smooth' });
+        const target = document.getElementById(`member-${targetId}`);
+
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+
+            target.removeAttribute('data-highlight');
+            void target.offsetWidth;
+
+            target.setAttribute('data-highlight', 'true');
+
+            target.addEventListener(
+                'animationend',
+                () => target.removeAttribute('data-highlight'),
+                { once: true },
+            );
+        }
 
         setIsOverlayOpen(false);
     };
