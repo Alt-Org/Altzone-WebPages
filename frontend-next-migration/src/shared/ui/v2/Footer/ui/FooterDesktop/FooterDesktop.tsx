@@ -6,7 +6,7 @@ import { FooterContact } from '@/shared/ui/v2/Footer/ui/FooterContact';
 import { FooterInfo } from '@/shared/ui/v2/Footer/ui/FooterInfo';
 import cls from './FooterDesktop.module.scss';
 import { classNames } from '@/shared/lib/classNames/classNames';
-import prgLogo from '@/shared/assets/images/PRG_Logo.png';
+import prgLogo from '@/shared/assets/images/PRG-logo-new.png';
 
 interface Props {
     socialIconLinks: SocialIconLink[];
