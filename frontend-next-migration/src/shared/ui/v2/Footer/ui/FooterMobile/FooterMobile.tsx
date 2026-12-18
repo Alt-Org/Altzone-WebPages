@@ -7,7 +7,7 @@ import { FooterInfo } from '@/shared/ui/v2/Footer/ui/FooterInfo';
 import { FeedbackCard } from '@/shared/ui/v2/Feedback';
 import cls from './FooterMobile.module.scss';
 import { classNames } from '@/shared/lib/classNames/classNames';
-import prgLogo from '@/shared/assets/images/PRG_Logo.png';
+import prgLogo from '@/shared/assets/images/PRG-logo-new.png';
 
 interface Props {
     socialIconLinks: SocialIconLink[];
