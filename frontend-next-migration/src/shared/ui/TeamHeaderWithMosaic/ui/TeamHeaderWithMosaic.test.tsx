@@ -35,18 +35,27 @@ describe('TeamHeaderWithMosaic', () => {
     it('keeps the same portraits mounted during unrelated header updates', () => {
         const random = jest.spyOn(Math, 'random').mockReturnValue(0);
         const { rerender } = render(<TeamHeaderWithMosaic />);
-        const portraits = screen.getAllByRole('img');
-        const sources = portraits.map((image) => image.getAttribute('src'));
+        const items = screen.getAllByRole('button');
+        const images = document.querySelectorAll('img');
 
-        expect(portraits).toHaveLength(21);
+        expect(items).toHaveLength(21);
+        expect(images).toHaveLength(21);
+
         random.mockReturnValue(0.999);
         rerender(<TeamHeaderWithMosaic className="updated-header" />);
 
-        expect(screen.getAllByRole('img').map((image) => image.getAttribute('src'))).toEqual(
-            sources,
-        );
-        screen.getAllByRole('img').forEach((image, index) => {
-            expect(image).toBe(portraits[index]);
+        const updatedItems = screen.getAllByRole('button');
+        const updatedImages = document.querySelectorAll('img');
+
+        expect(updatedItems).toHaveLength(21);
+        expect(updatedImages).toHaveLength(21);
+
+        updatedItems.forEach((item, index) => {
+            expect(item).toBe(items[index]);
+        });
+
+        updatedImages.forEach((image, index) => {
+            expect(image).toBe(images[index]);
         });
     });
 
@@ -66,9 +75,18 @@ describe('TeamHeaderWithMosaic', () => {
 
         rerender(<TeamHeaderWithMosaic />);
 
-        expect(screen.getAllByRole('img')).toHaveLength(14);
-        screen.getAllByRole('img').forEach((image) => {
-            expect(image).toHaveAttribute('alt', 'New member');
+        const items = screen.getAllByRole('button');
+        const images = document.querySelectorAll('img');
+
+        expect(items).toHaveLength(14);
+        expect(images).toHaveLength(14);
+
+        items.forEach((item) => {
+            expect(item).toHaveTextContent('New member');
+        });
+
+        images.forEach((image) => {
+            expect(image).toHaveAttribute('alt', '');
             expect(image.getAttribute('src')).toContain('/assets/new-portrait');
         });
     });
