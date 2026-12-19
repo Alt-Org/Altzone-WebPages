@@ -2,7 +2,9 @@
 import cls from './CreativeCrossroads.module.scss';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
-import ccimage from '@/shared/assets/images/creativeCrossroads/Creative_CrossRoads-Pohja.png';
+import { useParams } from 'next/navigation';
+import { useGetCCData } from '@/entities/CC';
+import EventSchedule from './EventSchedule';
 import logo from '@/shared/assets/images/creativeCrossroads/logo.png';
 import { classNames } from '@/shared/lib/classNames/classNames';
 import EventsSection from './EventsSection';
@@ -12,16 +14,20 @@ import SocialsSection from './SocialsSection';
 
 const CreativeCrossroads = () => {
     const { t } = useTranslation('creative-crossroads');
+    const { lng } = useParams<{ lng: string }>();
+    const { heroImageUrl, events } = useGetCCData(lng);
     return (
         <main className={cls.main}>
             <div className={cls.header}>
-                <Image
-                    src={ccimage}
-                    alt="Creative Crossroads"
-                    width={1440}
-                    height={810}
-                    priority
-                />
+                {heroImageUrl && (
+                    <Image
+                        src={heroImageUrl}
+                        alt="Creative Crossroads"
+                        width={1440}
+                        height={810}
+                        priority
+                    />
+                )}
                 <h1 className={cls.title}>{t('head-title')}</h1>
             </div>
             <div className={cls.content}>
@@ -48,7 +54,8 @@ const CreativeCrossroads = () => {
                     <p>{t('aimed-at-description')}</p>
                 </div>
                 <ShowCase />
-                <EventsSection />
+                <EventsSection events={events} />
+                <EventSchedule />
                 <div className={cls.contentPanel}>
                     <h2 className={cls.panelTitle}>{t('join-title')}</h2>
                     <p>{t('join-description')}</p>

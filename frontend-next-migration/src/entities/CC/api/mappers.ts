@@ -1,45 +1,31 @@
-// map CC page data from Directus to localized data
-import {
-    CCData,
-    CCEvent,
-    CCSchedule,
-    CCHero,
-    CCEventDirectus,
-    CCScheduleDirectus,
-} from '../types/types';
+import type { CCEvent, CCEventDirectus, CCScheduleDirectus } from '../types/types';
 
-export const mapCCData = (
-    ccHero?: CCHero,
-    ccEvents?: CCEventDirectus[],
-    ccSchedule?: CCScheduleDirectus,
-    lng: 'en' | 'fi' = 'en',
-): CCData => {
-    const heroImageUrl = ccHero?.cc_hero_image || undefined;
+const locale = (lng: string) => (lng === 'fi' ? 'fi-FI' : 'en-US');
 
-    const events: CCEvent[] | undefined =
-        ccEvents?.map((event) => ({
-            startDate: event.start_date || '',
-            endDate: event.end_date || undefined,
-            title:
-                event.cc_events_translations?.find(
-                    (translation) => translation.languages_code === lng,
-                )?.event_title || undefined,
-            description:
-                event.cc_events_translations?.find(
-                    (translation) => translation.languages_code === lng,
-                )?.event_description || undefined,
-        })) || undefined;
+export const mapCCEvents = (events: CCEventDirectus[], lng: string): CCEvent[] =>
+    events.flatMap(({ id, status, start_date, end_date, translations }) => {
+        if (status !== 'published' || !start_date) return [];
 
-    const schedule: CCSchedule | undefined = {
-        schedule:
-            ccSchedule?.cc_schedule_translations?.find(
-                (translation) => translation.languages_code === lng,
-            )?.schedule || undefined,
-    };
+        const translation = translations.find((item) => item.languages_code === locale(lng));
+        if (!translation) return [];
 
-    return {
-        heroImageUrl,
-        events,
-        schedule,
-    };
+        return [
+            {
+                id,
+                startDate: start_date,
+                endDate: end_date,
+                title: translation.event_title,
+                description: translation.event_description,
+            },
+        ];
+    });
+
+export const mapCCSchedule = (
+    data: CCScheduleDirectus | undefined,
+    lng: string,
+    preview: boolean,
+) => {
+    if (data?.status !== 'published' && !(preview && data?.status === 'draft')) return;
+
+    return data.translations?.find((item) => item.languages_code === locale(lng))?.schedule;
 };

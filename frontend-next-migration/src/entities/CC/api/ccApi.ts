@@ -1,74 +1,35 @@
-import { directusApi } from '@/shared/api';
-import { envHelper } from '@/shared/const/envHelper';
-import { createDirectus, rest, readItems, readSingleton } from '@directus/sdk';
-import { CCHero, CCScheduleDirectus, CCDirectusSchema, CCEventDirectus } from '../types/types';
-import { FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
-
-const directusBaseUrl = envHelper.directusHost || '';
-const client = createDirectus<CCDirectusSchema>(directusBaseUrl).with(rest());
-
-const errorHandler = (error: unknown): FetchBaseQueryError => {
-    const status =
-        typeof error === 'object' &&
-        error !== null &&
-        'status' in error &&
-        typeof error.status === 'number'
-            ? error.status
-            : 500;
-    const message = error instanceof Error ? error.message : 'Data fetch failed';
-    return {
-        status,
-        data: { message: message },
-    };
-};
+import { directusApi } from '@/shared/api/directusApi';
+import type { CCHero, CCScheduleDirectus, CCEventDirectus } from '../types/types';
 
 const ccApi = directusApi.injectEndpoints({
     endpoints: (builder) => ({
-        getCCHero: builder.query({
-            queryFn: async (
-                _arg: void,
-            ): Promise<{ data: CCHero } | { error: FetchBaseQueryError }> => {
-                try {
-                    const ccHero = await client.request(
-                        readSingleton('cc_hero', { fields: ['*'] }),
-                    );
-                    return { data: ccHero };
-                } catch (error: unknown) {
-                    return { error: errorHandler(error) };
-                }
-            },
+        getCCHero: builder.query<CCHero, void>({
+            query: () => '/items/cc_hero?fields=cc_hero_image',
+            transformResponse: ({ data }: { data: CCHero }) => data,
         }),
         getCCEvents: builder.query<CCEventDirectus[], void>({
-            queryFn: async (): Promise<
-                { data: CCEventDirectus[] } | { error: FetchBaseQueryError }
-            > => {
-                try {
-                    const ccEvents = await client.request(
-                        readItems('cc_events', { fields: ['*'] }),
-                    );
-                    return { data: ccEvents };
-                } catch (error) {
-                    return { error: errorHandler(error) };
-                }
-            },
+            query: () => ({
+                url: '/items/cc_events',
+                params: {
+                    fields: 'id,status,start_date,end_date,translations.languages_code,translations.event_title,translations.event_description',
+                    'filter[status][_eq]': 'published',
+                    sort: 'start_date',
+                    limit: -1,
+                },
+            }),
+            transformResponse: ({ data }: { data: CCEventDirectus[] }) => data,
         }),
-        getCCSchedule: builder.query<CCScheduleDirectus, void>({
-            queryFn: async (): Promise<
-                { data: CCScheduleDirectus } | { error: FetchBaseQueryError }
-            > => {
-                try {
-                    const ccSchedule = await client.request(
-                        readSingleton('cc_schedule', { fields: ['*'] }),
-                    );
-                    return { data: ccSchedule };
-                } catch (error) {
-                    return { error: errorHandler(error) };
-                }
-            },
+        getCCSchedule: builder.query<CCScheduleDirectus, boolean>({
+            query: (preview) => ({
+                url: '/items/cc_schedule',
+                params: {
+                    fields: 'status,translations.languages_code,translations.schedule',
+                    'filter[status][_in]': preview ? 'published,draft' : 'published',
+                },
+            }),
+            transformResponse: ({ data }: { data: CCScheduleDirectus }) => data,
         }),
     }),
 });
 
 export const { useGetCCHeroQuery, useGetCCEventsQuery, useGetCCScheduleQuery } = ccApi;
-
-export default ccApi;
