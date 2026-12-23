@@ -1,0 +1,42 @@
+.MosaicGridItemContainer {
+    position: relative;
+}
+
+.MosaicGridImage {
+    object-fit: cover;
+    background: var(--base-card-background);
+}
+
+.MosaicGridItemOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border: 0;
+    background: var(--transparent-bg-dark);
+    color: var(--white-text);
+    font: var(--font-dm-bold-xs);
+    @media (min-width: breakpoint(xl)) {
+        font: var(--font-dm-bold-s);
+    }
+    @media (min-width: breakpoint(xxl)) {
+        font: var(--font-dm-bold-m);
+    }
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+
+    &[data-open='true'],
+    &:hover,
+    &:focus-visible {
+        opacity: 1;
+    }
+
+    &:focus-visible {
+        outline-offset: -3px;
+    }
+}
