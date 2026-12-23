@@ -1,0 +1,26 @@
+$padding: 28px;
+
+@function width($max) {
+    @return min($max, calc(100% - $padding))
+}
+
+.heroImage {
+    display: block;
+    width: min(1440px, 100%);
+    height: auto;
+    border-radius: var(--border-radius-full);
+    border: 2px solid var(--border-orange);
+    margin: var(--spacer700) 0;
+    box-shadow: var(--m);
+
+     @media (max-width: breakpoint(md)) {
+        width: width(768px);
+        margin: var(--spacer500) auto;
+        box-shadow: var(--s);
+    }
+
+    @media (max-width: breakpoint(sm)) {
+        width: width(328px);
+    }
+}
+
