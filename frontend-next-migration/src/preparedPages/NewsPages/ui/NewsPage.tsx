@@ -11,6 +11,8 @@ import { News } from '@/entities/NewsV2/model/types/types';
 import { useClientTranslation } from '@/shared/i18n';
 import { PageTitle } from '@/shared/ui/PageTitle';
 import { SkeletonLoaderForNewsPage } from '@/shared/ui/SkeletonLoader/ui/SkeletonLoader';
+import heroImg from '@/shared/assets/images/newsPage/news-hero.png';
+import HeroImage from '@/shared/ui/HeroImage/HeroImage';
 
 const NewsPage = () => {
     // later use this to fetch data from the backend
@@ -96,6 +98,7 @@ const NewsPage = () => {
                     alternate={true}
                     searchVisible={false}
                 />
+                <HeroImage src={heroImg} />
                 <div className={cls.newsContent}>
                     <div className={cls.newsGrid}>
                         {groupedNews.map((news) => {

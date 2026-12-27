@@ -7,6 +7,8 @@ import { DropdownWrapper } from '@/shared/ui/DropdownWrapperV2/ui/DropdownWrappe
 import Timeline from './Timeline';
 import chevronDown from '@/shared/assets/icons/chevronDown.svg';
 import { useClientTranslation } from '@/shared/i18n';
+import { Container } from '@/shared/ui/Container';
+import heroImg from '@/shared/assets/images/aboutPage/history-hero.png';
 
 export interface Props {
     title: string;
@@ -63,17 +65,23 @@ const About = (props: Props) => {
 
     return (
         <main className={cls.main}>
-            <div className={cls.aboutContent}>
-                <p
+            <Container className={cls.aboutContent}>
+                <h1
                     className={cls.h1}
                     id={cls.History}
                 >
                     {storytitle}
-                </p>
+                </h1>
 
                 <div className={cls.containerTop}>
+                    <Image
+                        className={cls.heroImg}
+                        src={heroImg}
+                        alt=""
+                        width={1440}
+                        height={810}
+                    />
                     <p className={cls.statsTitle}>{title}</p>
-
                     <div className={cls.headergrid}>
                         <div className={cls.statItem}>
                             <p className={cls.sValues}>{isLoading ? '...' : projectCount}</p>
@@ -172,7 +180,7 @@ const About = (props: Props) => {
                         ))}
                     </p>
                 </div>
-            </div>
+            </Container>
         </main>
     );
 };
