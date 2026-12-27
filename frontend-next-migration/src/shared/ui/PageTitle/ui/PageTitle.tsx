@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { PageTitles } from '@/shared/ui/PageTitle/enum/PageTitle.enum';
 import { useClientTranslation } from '@/shared/i18n';
 import Link from 'next/link';
+import { classNames } from '@/shared/lib/classNames/classNames';
 
 interface PageTitleProps {
     titleText: string;
@@ -11,33 +12,38 @@ interface PageTitleProps {
     dynamicTitle?: string;
     alternate?: boolean;
     href?: string;
+    className?: string;
 }
+
 /**
- * PageTitle component for displaying an H1 title and an optional search bar.
+ * PageTitle component for displaying a page heading with optional search functionality.
  *
- * This component displays a page title that can be either static (`titleText`) or dynamic (`dynamicTitle`).
- * - If `dynamicTitle` is provided, the title is determined based on the current route using `PageTitles` enums. `dynamicTitle` string is used to determine what I18N namespace is used upon translation.
- * - If `searchVisible` is `true`, a placeholder for a search bar is displayed.
+ * The title can be either static or dynamically determined based on the current route.
+ * When `dynamicTitle` is provided, it is used to identify the translation namespace
+ * and retrieve the appropriate page title using the current route and `PageTitles`.
+ * If no matching dynamic title is found, `titleText` is used as a fallback.
  *
- * @param {Object} props - The component props.
- * @param {string} props.titleText - The static title to display.
- * @param {boolean} [props.searchVisible=false] - Whether to show the search bar.
- * @param {string} [props.dynamicTitle] - The dynamic namespace used to determine the title based on the current route. If not found, `titleText` is used as the fallback.
- * @param {string} [props.alternate=false] - If true, changes the styling of the PageTitle. Alternate should work better with layoutwithsidebars.
+ * @param {PageTitleProps} props - The component properties.
+ * @param {string} props.titleText - The static title to display and the fallback for dynamic titles.
+ * @param {boolean} [props.searchVisible=false] - Whether to display the search bar.
+ * @param {string} [props.dynamicTitle] - The translation namespace used to determine the dynamic page title.
+ * @param {boolean} [props.alternate=false] - Whether to use the alternate styling, intended for layouts such as `LayoutWithSidebars`.
+ * @param {string} [props.href] - Optional link destination associated with the page title.
+ * @param {string} [props.className] - Optional CSS class name for additional styling.
  * @returns {React.ReactNode} The rendered PageTitle component.
+ *
  * @example
- * //Dynamic PageTitle, where dynamicTitle='admin' is used to tell the component to seek t('adminTestTitle') from I18N admin.json.
- *  <PageTitle
- *       titleText={t('adminTestTitle')}
- *       searchVisible={false}
- *       dynamicTitle='admin'
- *  />
+ * // Dynamic title using the specified translation namespace.
+ * <PageTitle
+ *     titleText={t('adminTestTitle')}
+ *     dynamicTitle="admin"
+ * />
+ *
  * @example
- * //Static PageTitle, component uses the original titleText given to it.
- *  <PageTitle
- *       titleText={t('adminTestTitle')}
- *       searchVisible={false}
- *  />
+ * // Static title using the provided titleText.
+ * <PageTitle
+ *     titleText={t('adminTestTitle')}
+ * />
  */
 
 const PageTitle = ({
@@ -46,6 +52,7 @@ const PageTitle = ({
     dynamicTitle = '',
     alternate = false,
     href = '',
+    className = '',
 }: PageTitleProps) => {
     const { t } = useClientTranslation(dynamicTitle);
 
@@ -57,7 +64,7 @@ const PageTitle = ({
     const title = dynamicTitle ? PageTitleEnum : titleText;
 
     return alternate ? (
-        <Container className={cls.PageTitleContainer}>
+        <Container className={classNames(cls.PageTitleContainer, {}, [className])}>
             <Link href={href}>
                 <div className={cls.PageTitleAlt}>
                     <h1>{dynamicTitle ? t(title) : titleText}</h1>
@@ -71,7 +78,7 @@ const PageTitle = ({
             )}
         </Container>
     ) : (
-        <Container className={cls.PageTitleContainer}>
+        <Container className={classNames(cls.PageTitleContainer, {}, [className])}>
             <div className={cls.PageTitleLeft} />
             <Link href={href}>
                 <div className={cls.PageTitle}>
