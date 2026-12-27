@@ -1,6 +1,10 @@
+'use client';
 import { ComicGallery } from '@/widgets/ComicGallery';
 import { Container } from '@/shared/ui/Container';
 import cls from './ComicsGalleriesPage.module.scss';
+import HeroImage from '@/shared/ui/HeroImage/HeroImage';
+import heroImg from '@/shared/assets/images/comics/comics-hero.png';
+import { PageTitle } from '@/shared/ui/PageTitle';
 
 export interface Props {
     title: string;
@@ -17,7 +21,12 @@ const ComicsGalleriesPage = (props: Props) => {
             id={comicsSectionId}
         >
             <Container className={cls.Container}>
-                <h2>{title}</h2>
+                <PageTitle
+                    titleText={title}
+                    alternate={true}
+                    searchVisible={false}
+                />
+                <HeroImage src={heroImg} />
                 <ComicGallery />
             </Container>
         </div>

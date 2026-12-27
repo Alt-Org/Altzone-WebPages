@@ -6,7 +6,6 @@ import SearchIcon from '@/shared/assets/icons/Search.svg';
 import { useClientTranslation } from '@/shared/i18n';
 import { PageTitle } from '@/shared/ui/PageTitle';
 import { YoutubeVideoCard } from '@/shared/ui/v2/YoutubeVideoCard';
-import useSizes from '@/shared/lib/hooks/useSizes';
 import { classNames } from '@/shared/lib/classNames/classNames';
 import { SortDropdown } from '@/features/NavigateFurniture/ui/SortDropdown/SortDropdown';
 import { BackButtonLink } from '@/shared/ui/v2/BackButtonLink/ui/BackButtonLink';
@@ -14,6 +13,8 @@ import { useParams } from 'next/navigation';
 import { useGetSongsQuery } from '@/entities/Music/api/musicApi'; // New: Hook for dynamic song fetching
 import { MusicItem, Song } from '@/entities/Music/types/music'; // Updated: Corrected import path for types
 import { extractYouTubeId } from '@/entities/Music/lib/utils'; // New: Utility for YouTube ID extraction
+import HeroImage from '@/shared/ui/HeroImage/HeroImage';
+import heroImg from '@/shared/assets/images/musicPage/game-music-hero.png';
 
 interface SearchBarProps {
     className: string;
@@ -84,7 +85,6 @@ const useDebounce = <T,>(value: T, delay: number): T => {
 
 const MusicCollectionsPage = () => {
     const { t } = useClientTranslation('music');
-    const { isMobileSize, isTabletSize } = useSizes();
     const params = useParams();
     const slug = params.slug as string; // For /music/[slug] routing
     const [searchQuery, setSearchQuery] = useState('');
@@ -128,29 +128,25 @@ const MusicCollectionsPage = () => {
 
     return (
         <div className={cls.Container}>
-            {isMobileSize || isTabletSize ? (
+            <div className={cls.TitleSearchBarContainer}>
+                <PageTitle
+                    titleText={t('music-collections-title')}
+                    alternate={true}
+                    searchVisible={false}
+                    className={cls.PageTitle}
+                />
+                <HeroImage
+                    src={heroImg}
+                    className={cls.HeroImage}
+                />
+                <NavigationRow />
                 <SearchBar
-                    className={cls.SearchBarTablet}
+                    className={cls.SearchBar}
                     value={searchQuery}
                     onChange={setSearchQuery}
                     placeholder={t('search-placeholder')}
                 />
-            ) : (
-                <div className={cls.TitleSearchBarContainer}>
-                    <PageTitle
-                        titleText={t('music-collections-title')}
-                        alternate={true}
-                        searchVisible={false}
-                    />
-                    <SearchBar
-                        className={cls.SearchBarDesktop}
-                        value={searchQuery}
-                        onChange={setSearchQuery}
-                        placeholder={t('search-placeholder')}
-                    />
-                </div>
-            )}
-            <NavigationRow />
+            </div>
             <div className={cls.DesktopCardContainer}>
                 {filteredItems.length === 0 && <div>{t('no-music-items-found')}</div>}
                 {filteredItems.length > 0 &&
