@@ -10,7 +10,7 @@ $lg-breakpoint: calc(breakpoint(lg) + 2rem);
     margin: 0 auto;
     padding: 1rem;
 
-    @media (max-width: breakpoint(xl)) {
+    @media (max-width: $lg-breakpoint) {
         gap: var(--spacer400);
     }
 }
