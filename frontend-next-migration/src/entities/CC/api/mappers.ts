@@ -38,14 +38,19 @@ export const mapCCEvents = (events: CCEventDirectus[], lng: string): CCEvent[] =
     });
 
 export const mapCCSchedule = (
-    data: CCScheduleDirectus | undefined,
+    data: CCScheduleDirectus[] | undefined,
     lng: string,
     preview: boolean,
 ) => {
-    if (data?.status !== 'published' && !(preview && data?.status === 'draft')) return;
-
-    // Select the translation that has non-empty content
-    return selectTranslation(data.translations, lng, (item) =>
-        Boolean(item.schedule?.replace(/<[^>]*>|&nbsp;|[\s\u200B]/gi, '')),
-    )?.schedule;
+    return (
+        data
+            ?.filter(({ status }) => status === 'published' || (preview && status === 'draft'))
+            .map(
+                ({ translations }) =>
+                    selectTranslation(translations, lng, (item) =>
+                        Boolean(item.schedule?.replace(/<[^>]*>|&nbsp;|[\s\u200B]/gi, '')),
+                    )?.schedule,
+            )
+            .filter((html): html is string => Boolean(html)) ?? []
+    );
 };

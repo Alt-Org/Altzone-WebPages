@@ -19,15 +19,17 @@ export const ccApi = directusApi.injectEndpoints({
             }),
             transformResponse: ({ data }: { data: CCEventDirectus[] }) => data,
         }),
-        getCCSchedule: builder.query<CCScheduleDirectus, boolean>({
+        getCCSchedule: builder.query<CCScheduleDirectus[], boolean>({
             query: (preview) => ({
                 url: '/items/cc_schedule',
                 params: {
                     fields: 'status,translations.languages_code,translations.schedule',
                     'filter[status][_in]': preview ? 'published,draft' : 'published',
+                    sort: 'start_date,id',
+                    limit: -1,
                 },
             }),
-            transformResponse: ({ data }: { data: CCScheduleDirectus }) => data,
+            transformResponse: ({ data }: { data: CCScheduleDirectus[] }) => data,
         }),
     }),
 });

@@ -24,15 +24,27 @@ it('falls back for absent or blank translations and skips date-only events', () 
     expect(mapCCEvents([{ ...event, translations: [blank] }], 'fi')).toEqual([]);
 });
 
-it('falls back for empty schedule markup while respecting preview visibility', () => {
+it('selects translations independently and skips missing content without changing order', () => {
     const translations = [
         { languages_code: 'fi-FI', schedule: '<p>&nbsp;<br></p>' },
         { languages_code: 'en-US', schedule: '<p>Programme</p>' },
     ];
-    const draft = { status: 'draft' as const, translations };
-    expect(mapCCSchedule(draft, 'fi', false)).toBeUndefined();
-    expect(mapCCSchedule(draft, 'fi', true)).toBe('<p>Programme</p>');
-    expect(mapCCSchedule({ status: 'published' }, 'fi', false)).toBeUndefined();
+    const result = mapCCSchedule(
+        [
+            { status: 'published', translations },
+            { status: 'published' },
+            {
+                status: 'published',
+                translations: [
+                    { languages_code: 'en-US', schedule: '<p>Opening</p>' },
+                    { languages_code: 'fi-FI', schedule: '<p>Alku</p>' },
+                ],
+            },
+        ],
+        'fi',
+        false,
+    );
+    expect(result).toEqual(['<p>Programme</p>', '<p>Alku</p>']);
 });
 
 it('excludes unpublished and undated events even when Directus returns them', () => {

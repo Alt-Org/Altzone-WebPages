@@ -50,13 +50,17 @@ const renderSchedule = (html: string) => {
 
 const EventSchedule = ({ preview = false }: { preview?: boolean }) => {
     const { lng } = useParams<{ lng: string }>();
-    const { schedule: html } = useCCSchedule(lng, preview);
-    const content = html && renderSchedule(html);
-    if (!content) return null;
+    const { schedule: entries } = useCCSchedule(lng, preview);
+    const content = entries.map(renderSchedule).filter(Boolean);
+    if (!content.length) return null;
 
     return (
         <section className={cls.contentPanel}>
-            <div className={cls.schedule}>{content}</div>
+            <div className={cls.schedule}>
+                {content.map((entry, index) => (
+                    <div key={index}>{entry}</div>
+                ))}
+            </div>
         </section>
     );
 };

@@ -44,15 +44,19 @@ it('requests the complete published history in the order used for event grouping
 });
 
 it('keeps preview schedules out of the public cache and request filter', async () => {
-    const draft = { status: 'draft' };
-    const published = { status: 'published' };
-    const fetch = respond(published).mockResolvedValueOnce(Response.json({ data: draft }));
+    const published = [{ status: 'published' }];
+    const preview = [...published, { status: 'draft' }];
+    const fetch = respond(published).mockResolvedValueOnce(Response.json({ data: preview }));
     const { getCCSchedule } = ccApi.endpoints;
-    await expect(store.dispatch(getCCSchedule.initiate(true)).unwrap()).resolves.toEqual(draft);
+    await expect(store.dispatch(getCCSchedule.initiate(true)).unwrap()).resolves.toEqual(preview);
     await expect(store.dispatch(getCCSchedule.initiate(false)).unwrap()).resolves.toEqual(
         published,
     );
     const urls = fetch.mock.calls.map(([request]) => new URL((request as Request).url));
+    for (const url of urls) {
+        expect(url.searchParams.get('sort')).toBe('start_date,id');
+        expect(url.searchParams.get('limit')).toBe('-1');
+    }
     expect(urls.map((url) => url.pathname)).toEqual(['/items/cc_schedule', '/items/cc_schedule']);
     expect(urls.map((url) => url.searchParams.get('filter[status][_in]'))).toEqual([
         'published,draft',

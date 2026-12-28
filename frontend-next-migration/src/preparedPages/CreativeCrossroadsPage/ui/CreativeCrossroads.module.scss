@@ -258,6 +258,10 @@ a.links {
 }
 
 .schedule {
+    > div + div, p + h1, p + h3 {
+        padding-top: var(--spacer300);
+    }
+
     width: 100%;
     overflow-wrap: anywhere;
     color: var(--text-body);
