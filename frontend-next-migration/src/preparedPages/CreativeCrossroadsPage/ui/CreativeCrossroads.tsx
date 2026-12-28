@@ -15,7 +15,7 @@ import SocialsSection from './SocialsSection';
 const CreativeCrossroads = () => {
     const { t } = useTranslation('creative-crossroads');
     const { lng } = useParams<{ lng: string }>();
-    const { heroImageUrl, events } = useGetCCData(lng);
+    const { heroImageUrl, events, eventsLoading, eventsError } = useGetCCData(lng);
     return (
         <main className={cls.main}>
             <div className={cls.header}>
@@ -54,7 +54,17 @@ const CreativeCrossroads = () => {
                     <p>{t('aimed-at-description')}</p>
                 </div>
                 <ShowCase />
-                <EventsSection events={events} />
+                <EventsSection events={events}>
+                    {eventsLoading && <p role="status">{t('events-loading')}</p>}
+                    {eventsError && (
+                        <p
+                            role="alert"
+                            className={cls.feedback}
+                        >
+                            {t('events-error')}
+                        </p>
+                    )}
+                </EventsSection>
                 <EventSchedule />
                 <div className={cls.contentPanel}>
                     <h2 className={cls.panelTitle}>{t('join-title')}</h2>

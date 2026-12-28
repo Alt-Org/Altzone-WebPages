@@ -50,7 +50,7 @@ const renderSchedule = (html: string) => {
 
 const EventSchedule = ({ preview = false }: { preview?: boolean }) => {
     const { lng } = useParams<{ lng: string }>();
-    const html = useCCSchedule(lng, preview);
+    const { schedule: html } = useCCSchedule(lng, preview);
     const content = html && renderSchedule(html);
     if (!content) return null;
 

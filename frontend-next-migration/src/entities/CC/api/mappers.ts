@@ -1,12 +1,29 @@
 import type { CCEvent, CCEventDirectus, CCScheduleDirectus } from '../types/types';
 
-const locale = (lng: string) => (lng === 'fi' ? 'fi-FI' : 'en-US');
+const selectTranslation = <T extends { languages_code: string }>(
+    translations: T[] | null | undefined,
+    lng: string,
+    hasContent: (item: T) => boolean,
+) => {
+    const available = translations?.filter(hasContent);
+    if (!available?.length) return;
+
+    const preferred = lng === 'fi' ? 'fi-FI' : 'en-US';
+    const fallback = preferred === 'fi-FI' ? 'en-US' : 'fi-FI';
+    return (
+        available.find((item) => item.languages_code === preferred) ??
+        available.find((item) => item.languages_code === fallback) ??
+        available[0]
+    );
+};
 
 export const mapCCEvents = (events: CCEventDirectus[], lng: string): CCEvent[] =>
     events.flatMap(({ id, status, start_date, end_date, translations }) => {
         if (status !== 'published' || !start_date) return [];
 
-        const translation = translations.find((item) => item.languages_code === locale(lng));
+        const translation = selectTranslation(translations, lng, (item) =>
+            Boolean(item.event_title?.trim() || item.event_description?.trim()),
+        );
         if (!translation) return [];
 
         return [
@@ -27,5 +44,8 @@ export const mapCCSchedule = (
 ) => {
     if (data?.status !== 'published' && !(preview && data?.status === 'draft')) return;
 
-    return data.translations?.find((item) => item.languages_code === locale(lng))?.schedule;
+    // Select the translation that has non-empty content
+    return selectTranslation(data.translations, lng, (item) =>
+        Boolean(item.schedule?.replace(/<[^>]*>|&nbsp;|[\s\u200B]/gi, '')),
+    )?.schedule;
 };

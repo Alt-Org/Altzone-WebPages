@@ -1,7 +1,7 @@
 import { directusApi } from '@/shared/api/directusApi';
 import type { CCHero, CCScheduleDirectus, CCEventDirectus } from '../types/types';
 
-const ccApi = directusApi.injectEndpoints({
+export const ccApi = directusApi.injectEndpoints({
     endpoints: (builder) => ({
         getCCHero: builder.query<CCHero, void>({
             query: () => '/items/cc_hero?fields=cc_hero_image',

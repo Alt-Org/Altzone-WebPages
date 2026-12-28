@@ -1,4 +1,6 @@
 {
+    "events-loading": "Ladataan tapahtumia…",
+    "events-error": "Tapahtumien lataaminen epäonnistui.",
     "title": "Creative Crossroads",
     "head-title": "Creative Crossroads",
     "head-description": "Creative Crossroads on PRG ry:n konsepti, joka tuo pelitaidetta esiin showcase-videoiden, tapahtumien ja näyttelyiden kautta.",

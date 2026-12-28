@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CCEvent } from '@/entities/CC';
 import cls from './CreativeCrossroads.module.scss';
@@ -39,7 +39,7 @@ const EventList = ({ title, events }: { title: string; events: CCEvent[] }) => {
     );
 };
 
-const EventsSection = ({ events }: { events: CCEvent[] }) => {
+const EventsSection = ({ events, children }: { events: CCEvent[]; children?: ReactNode }) => {
     const { t } = useTranslation('creative-crossroads');
     const today = helsinkiDate.format(new Date());
     const upcoming: CCEvent[] = [];
@@ -51,6 +51,8 @@ const EventsSection = ({ events }: { events: CCEvent[] }) => {
             past.push(event);
         }
     }
+    // Directus returns events in ascending start-date order, reverse it for past events.
+    past.reverse();
 
     return (
         <div className={cls.contentPanel}>
@@ -59,6 +61,7 @@ const EventsSection = ({ events }: { events: CCEvent[] }) => {
                 <p>{t('events-description')}</p>
                 <p>{t('events-description2')}</p>
             </div>
+            {children}
             <EventList
                 title={t('upcoming-events')}
                 events={upcoming}

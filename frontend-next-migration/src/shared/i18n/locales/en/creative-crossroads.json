@@ -1,4 +1,6 @@
 {
+    "events-loading": "Loading events…",
+    "events-error": "Couldn’t load events.",
     "title": "Creative Crossroads",
     "head-title": "Creative Crossroads",
     "head-description": "Discover Creative Crossroads, a PRG initiative that highlights game art through video showcases, events, and exhibitions.",
