@@ -1,5 +1,6 @@
 'use client';
 import { useRef } from 'react';
+import { EventSchedule } from '@/preparedPages/CreativeCrossroadsPage';
 import { LayoutWithSidebars } from '@/preparedPages/Layouts';
 import { PageTitle } from '@/shared/ui/PageTitle';
 import { useClientTranslation } from '@/shared/i18n';
@@ -63,6 +64,7 @@ const Page = () => {
             }}
         >
             <AuthRefreshTest />
+            <EventSchedule preview />
 
             <button
                 style={{
