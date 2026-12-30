@@ -6,6 +6,7 @@ import { useLoginMutation, authUserActions } from '@/entities/Auth';
 import { getJwtExpTimeStamp } from '@/shared/lib/getJwtExpTimeStamp';
 import { useClientTranslation } from '@/shared/i18n';
 import { useLoginForm } from './useLoginForm';
+import { profileActions } from '@/entities/Profile';
 
 jest.mock('react-redux', () => ({
     ...jest.requireActual('react-redux'),
@@ -91,64 +92,111 @@ describe('useLoginForm', () => {
     });
 
     it('should dispatch actions and show success toast on successful login', () => {
-        const mockData = {
-            accessToken: 'testtoken',
+        const mockAccessToken =
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTQ0ODYwMDR9.signature';
+
+        const mockProfile = {
+            accessToken: mockAccessToken,
+            tokenExpires: 1794486004,
+            refreshToken: 'mock-refresh-token',
+            refreshTokenExpires: 1797077068,
+            hasSecurityQuestion: false,
             username: 'testuser',
-            Player: {},
+            Player: null,
             _id: 'testid',
         };
+
+        const mockData = {
+            data: {
+                Profile: mockProfile,
+            },
+        };
+
         (useLoginMutation as jest.Mock).mockReturnValue([
             jest.fn(),
-            { data: mockData, isLoading: false, error: null },
+            { data: mockData, isLoading: false, error: undefined, reset: jest.fn() },
         ]);
 
-        const { result, rerender } = renderHook(() =>
-            useLoginForm({ onSuccessLogin: mockOnSuccessLogin }),
-        );
-
-        act(() => {
-            rerender();
-        });
+        renderHook(() => useLoginForm({ onSuccessLogin: mockOnSuccessLogin }));
 
         expect(mockDispatch).toHaveBeenCalledWith(
             authUserActions.setAccessTokenInfo({
-                accessToken: mockData.accessToken,
-                accessTokenExpiresAt: getJwtExpTimeStamp(mockData.accessToken),
+                accessToken: mockProfile.accessToken,
+                accessTokenExpiresAt: getJwtExpTimeStamp(mockProfile.accessToken),
             }),
         );
 
         expect(mockDispatch).toHaveBeenCalledWith(
-            // @ts-ignore legacy test mock shape
-            authUserActions.setProfile({
-                username: mockData.username,
-                // @ts-ignore
-                Player: mockData.Player,
-                // @ts-ignore
-                _id: mockData._id,
+            profileActions.setProfile({
+                username: mockProfile.username,
+                Player: mockProfile.Player,
+                _id: mockProfile._id,
             }),
         );
+
         expect(mockDispatch).toHaveBeenCalledWith(authUserActions.setIsSessionExpired(false));
+
         expect(toast.success).toHaveBeenCalledWith('welcome');
-        expect(mockOnSuccessLogin).toHaveBeenCalled();
+        expect(mockOnSuccessLogin).toHaveBeenCalledTimes(1);
     });
 
     it('should show error toast if there is an error', () => {
-        const mockError = { data: { message: 'Login failed' } };
+        const mockError = {
+            status: 400,
+            data: {
+                statusCode: 400,
+                errors: [
+                    {
+                        response: 'NOT_STRING',
+                        status: 400,
+                        message: 'name must be a string',
+                        name: '',
+                        reason: 'NOT_STRING',
+                        field: 'name',
+                        value: '1',
+                        additional: 'isString',
+                        statusCode: 400,
+                        objectType: 'APIError',
+                    },
+                ],
+            },
+        };
         const mockReset = jest.fn();
+
         (useLoginMutation as jest.Mock).mockReturnValue([
             jest.fn(),
-            { data: null, isLoading: false, error: mockError, reset: mockReset },
+            {
+                data: null,
+                isLoading: false,
+                error: mockError,
+                reset: mockReset,
+            },
         ]);
 
-        const { result, rerender } = renderHook(() =>
-            useLoginForm({ onSuccessLogin: mockOnSuccessLogin }),
-        );
+        renderHook(() => useLoginForm({ onSuccessLogin: mockOnSuccessLogin }));
 
-        act(() => {
-            rerender();
-        });
-
-        expect(toast.error).toHaveBeenCalledWith(mockError.data.message);
+        expect(toast.error).toHaveBeenCalledWith('name must be a string');
         expect(mockReset).toHaveBeenCalled();
+    });
+    it('should show generic error toast when the error has no message', () => {
+        const mockReset = jest.fn();
+
+        (useLoginMutation as jest.Mock).mockReturnValue([
+            jest.fn(),
+            {
+                data: null,
+                isLoading: false,
+                error: {
+                    status: 500,
+                    data: {},
+                },
+                reset: mockReset,
+            },
+        ]);
+
+        renderHook(() => useLoginForm({ onSuccessLogin: mockOnSuccessLogin }));
+
+        expect(toast.error).toHaveBeenCalledWith('log_in_error');
+        expect(mockReset).toHaveBeenCalledTimes(1);
     });
 });

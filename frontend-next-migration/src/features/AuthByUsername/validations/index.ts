@@ -10,7 +10,7 @@ export const ValidationLoginSchema = yup.object().shape({
         .matches(/^[a-zA-Z0-9]*$/, 'username_regex_error'),
     password: yup
         .string()
-        .min(6, 'password_min_error')
+        .min(5, 'password_min_error')
         .max(30, 'password_max_error')
         .required('Syötä salasanasi'),
 });
@@ -24,7 +24,7 @@ export const ValidationRegisterSchema = yup.object().shape({
         .matches(/^[a-zA-Z0-9]*$/, 'username_regex_error'),
     password: yup
         .string()
-        .min(6, 'password_min_error')
+        .min(5, 'password_min_error')
         .max(30, 'password_max_error')
         .required('password_required_error'),
     repeatPassword: yup
