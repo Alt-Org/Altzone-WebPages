@@ -4,7 +4,7 @@ import {
     IUserLoginDto,
     IRefreshAuthDto,
     ILoginResponse,
-    AccessTokenInfoResponse,
+    IRefreshAuthResponse,
 } from '../types/authUser';
 
 const authApi = gameApi.injectEndpoints({
@@ -29,7 +29,7 @@ const authApi = gameApi.injectEndpoints({
                 method: 'POST',
             }),
         }),
-        refreshAuth: builder.mutation<AccessTokenInfoResponse, IRefreshAuthDto>({
+        refreshAuth: builder.mutation<IRefreshAuthResponse, IRefreshAuthDto>({
             query: (refreshAuthDto) => ({
                 url: '/auth/refresh',
                 method: 'POST',

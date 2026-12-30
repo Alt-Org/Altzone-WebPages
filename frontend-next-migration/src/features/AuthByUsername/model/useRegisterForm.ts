@@ -13,6 +13,7 @@ import { useDispatch } from 'react-redux';
 import { profileActions } from '@/entities/Profile';
 import { getJwtExpTimeStamp } from '@/shared/lib/getJwtExpTimeStamp';
 import { useRouter } from 'next/navigation';
+import { getApiErrorMessage } from '@/shared/api/utils/getApiErrorMessage';
 
 export const useRegisterForm = () => {
     const { t } = useClientTranslation('auth');
@@ -54,29 +55,29 @@ export const useRegisterForm = () => {
                 password: fieldValues.password,
             }).unwrap();
 
+            const profile = loginResponse.data.Profile;
+
             toast.success(t('account-created'));
 
             dispatch(
                 authUserActions.setAccessTokenInfo({
-                    accessToken: loginResponse.accessToken,
-                    accessTokenExpiresAt: getJwtExpTimeStamp(loginResponse.accessToken),
+                    accessToken: profile.accessToken,
+                    accessTokenExpiresAt: getJwtExpTimeStamp(profile.accessToken),
                 }),
             );
 
             dispatch(
                 profileActions.setProfile({
-                    username: loginResponse.username,
-                    Player: loginResponse.Player,
-                    _id: loginResponse._id,
+                    username: profile.username,
+                    Player: profile.Player,
+                    _id: profile._id,
                 }),
             );
 
             // Redirect to home page
             router.push('/');
         } catch (error: any) {
-            const errorMessage =
-                error?.data?.message?.[0] ?? error?.data?.message ?? t('username-already-taken');
-            toast.error(errorMessage);
+            toast.error(getApiErrorMessage(error) ?? t('username-already-taken'));
         }
     };
 

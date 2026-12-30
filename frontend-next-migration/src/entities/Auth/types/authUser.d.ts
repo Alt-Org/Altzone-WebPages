@@ -19,14 +19,28 @@ export type IRefreshAuthDto = {
     refreshToken: string;
 };
 
-export type ILoginResponse = IProfile<IPlayer> & {
-    accessToken: string;
+export type ILoginResponse = {
+    data: {
+        Profile: AuthProfile;
+    };
 };
 
 export type AccessTokenInfoResponse = {
     accessToken: string;
+    tokenExpires: number;
     refreshToken: string;
-    accessTokenExpiresInSecIn: number;
+    refreshTokenExpires: number;
+};
+
+export type AuthProfile = IProfile<IPlayer> &
+    AccessTokenInfoResponse & {
+        hasSecurityQuestion: boolean;
+    };
+
+export type IRefreshAuthResponse = {
+    data: {
+        Profile: AccessTokenInfoResponse;
+    };
 };
 
 export type { AccessTokenInfo } from '@/shared/types/auth';

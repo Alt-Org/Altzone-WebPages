@@ -8,6 +8,7 @@ import { getJwtExpTimeStamp } from '@/shared/lib/getJwtExpTimeStamp';
 import { useClientTranslation } from '@/shared/i18n';
 import { ValidationLoginSchema } from '../validations';
 import { profileActions } from '@/entities/Profile/model/profileSlice/profileSlice';
+import { getApiErrorMessage } from '@/shared/api/utils/getApiErrorMessage';
 
 type Props = {
     onSuccessLogin?: () => void;
@@ -36,17 +37,18 @@ export const useLoginForm = (props: Props) => {
 
     useEffect(() => {
         if (data) {
+            const profile = data.data.Profile;
             dispatch(
                 authUserActions.setAccessTokenInfo({
-                    accessToken: data.accessToken,
-                    accessTokenExpiresAt: getJwtExpTimeStamp(data.accessToken),
+                    accessToken: profile.accessToken,
+                    accessTokenExpiresAt: getJwtExpTimeStamp(profile.accessToken),
                 }),
             );
             dispatch(
                 profileActions.setProfile({
-                    username: data.username,
-                    Player: data.Player,
-                    _id: data._id,
+                    username: profile.username,
+                    Player: profile.Player,
+                    _id: profile._id,
                 }),
             );
 
@@ -57,8 +59,7 @@ export const useLoginForm = (props: Props) => {
         }
 
         if (error) {
-            // @ts-ignore todo it works but ts for some reason doesnt recognise the type, figure our why and fix
-            toast.error(error?.data?.message);
+            toast.error(getApiErrorMessage(error) ?? t('log_in_error'));
             reset();
             return;
         }

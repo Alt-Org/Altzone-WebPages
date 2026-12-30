@@ -1,19 +1,15 @@
 'use client';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import {
-    selectAuthUserState,
-    useRefreshAuthMutation,
-    AccessTokenInfoResponse,
-    AuthUserSchema,
-} from '@/entities/Auth';
+import { selectAuthUserState, useRefreshAuthMutation, AuthUserSchema } from '@/entities/Auth';
+import { IRefreshAuthResponse } from '@/entities/Auth/types/authUser';
 
 const AuthRefreshTest = () => {
     const [refreshAuth, { isLoading, error }] = useRefreshAuthMutation();
     const authUser = useSelector((state: { authUser: AuthUserSchema }) =>
         selectAuthUserState(state),
     );
-    const [response, setResponse] = useState<AccessTokenInfoResponse | null>(null);
+    const [response, setResponse] = useState<IRefreshAuthResponse | null>(null);
     const [refreshToken, setRefreshToken] = useState('');
     const [storedReduxState, setStoredReduxState] = useState<string | null>(null);
 
